@@ -17,6 +17,9 @@ quitar el sticker para que el cloruro ferrico ataque solo ahi.
     PLT y SVG. Todo en milimetros, con origen en 0,0.
   * Opcional (el programa pregunta): archivos SOLO de las perforaciones, en el mismo sistema de
     coordenadas, para volver a pasar la placa ya sin cobre y cortar los agujeros con el laser.
+  * Mascara de pads (donas para Scan): capa en forma de dona alrededor de cada pad con el
+    grosor exacto del pad (pad menos taladro), en un SVG extra y/o en un unico SVG multicapa
+    separado por colores para RDWorks (destapar pads tras aplicar pintura aislante termica).
   * Tambien lee PDF, SVG y DXF exportados de ARES (opciones secundarias).
 
 Instalacion (una sola vez):
@@ -42,7 +45,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-VERSION = "1.5"
+VERSION = "1.6"
 
 try:
     import numpy as np
@@ -198,6 +201,7 @@ class Entrada:
         self.resumen = []  # lineas para el informe
         self.agujeros = []         # [(x, y, diametro)] en mm: taladros que se dejan expuestos (Gerber+Excellon)
         self.ranuras = []          # [(x0, y0, x1, y1, ancho)] en mm
+        self.pad_ops = []          # [(modo, geometria)] solo flashes D03 (pads) para mascara de pintura
         self.espejo_sugerido = True
 
 
@@ -928,7 +932,7 @@ class Gerber:
 
     def __init__(self, texto, nombre=""):
         self.nombre = nombre
-        self.ops, self.avisos = [], []
+        self.ops, self.pad_ops, self.avisos = [], [], []
         self.n_trazos = self.n_flashes = self.n_regiones = 0
         self.u = None                      # mm por unidad del archivo
         self.fs = {"zeros": "L", "xi": 2, "xd": 4, "yi": 2, "yd": 4}
@@ -1081,17 +1085,19 @@ class Gerber:
         nx, ny = int(m.group(1) or 1), int(m.group(2) or 1)
         if nx > 1 or ny > 1:
             u = self._factor()
-            self.sr = (nx, ny, float(m.group(3) or 0) * u, float(m.group(4) or 0) * u, len(self.ops))
+            self.sr = (nx, ny, float(m.group(3) or 0) * u, float(m.group(4) or 0) * u, len(self.ops), len(self.pad_ops))
 
     def _cerrar_sr(self):
         if self.sr is None:
             return
-        nx, ny, dx, dy, ini = self.sr
+        nx, ny, dx, dy, ini, ini_p = self.sr
         bloque = self.ops[ini:]
+        bloque_p = self.pad_ops[ini_p:]
         for i in range(nx):
             for j in range(ny):
                 if i or j:
                     self.ops.extend((m, affinity.translate(g, i * dx, j * dy)) for m, g in bloque)
+                    self.pad_ops.extend((m, affinity.translate(g, i * dx, j * dy)) for m, g in bloque_p)
         self.sr = None
 
     # ---- bloques de datos ----
@@ -1186,7 +1192,10 @@ class Gerber:
     def _flash(self, x, y):
         if self.ap is None or self.ap.forma is None:
             return
-        self.ops.append((self._modo_op(), affinity.translate(self.ap.forma, x, y)))
+        g = affinity.translate(self.ap.forma, x, y)
+        modo = self._modo_op()
+        self.ops.append((modo, g))
+        self.pad_ops.append((modo, g))
         self.n_flashes += 1
 
     def _dibujar(self, p0, p1, i, j):
@@ -1517,6 +1526,7 @@ def leer_gerber_desde(archivos, a, origen="los archivos subidos"):
 
     g = Gerber(gerbers[elegida], elegida)
     ent.ops = g.ops
+    ent.pad_ops = g.pad_ops
     ent.avisos.extend(g.avisos)
     if not g.ops:
         raise ErrorUsuario("El Gerber de cobre no contiene dibujo.")
@@ -1668,6 +1678,44 @@ def construir_negativo(ent, a, espejo, margen, log):
     for x0, y0, x1, y1, d in ent.ranuras:
         if d - kerf > 0.05:
             perfo["ranuras"].append(T(x0, y0) + T(x1, y1) + (d - kerf,))
+
+    # ---- trabajo 3: mascara de pads en forma de dona (grosor exacto del pad menos el taladro real) ----
+    pads_polys = []
+    if ent.pad_ops:
+        pads_geom = arreglar(componer(ent.pad_ops))
+        if not pads_geom.is_empty:
+            ajuste_m = float(getattr(a, "ajuste_mascara", 0.0) or 0.0)
+            if ajuste_m != 0.0:
+                pads_geom = pads_geom.buffer(ajuste_m, quad_segs=8)
+            huecos_reales = []
+            for x, y, d in ent.agujeros:
+                dd = d if d > 0 else (a.diam_agujero if a.diam_agujero > 0 else 0.0)
+                if dd > 0:
+                    huecos_reales.append(Point(x, y).buffer(dd / 2.0, quad_segs=segs_cuarto(dd / 2.0)))
+            for x0, y0, x1, y1, d in ent.ranuras:
+                dd = d if d > 0 else (a.diam_agujero if a.diam_agujero > 0 else 0.0)
+                if dd > 0:
+                    huecos_reales.append(LineString([(x0, y0), (x1, y1)]).buffer(dd / 2.0, quad_segs=segs_cuarto(dd / 2.0)))
+            if huecos_reales:
+                pads_geom = pads_geom.difference(unary_union(huecos_reales))
+            if espejo:
+                pads_geom = affinity.scale(pads_geom, xfact=-1, yfact=1, origin=(0, 0))
+            pads_geom = affinity.translate(pads_geom, dx, dy)
+            if SIMPLIF > 0:
+                pads_geom = pads_geom.simplify(SIMPLIF, preserve_topology=True)
+            for p in poligonos(pads_geom):
+                huecos_p = [h for h in p.interiors if Polygon(h).area >= AREA_MIN]
+                q = Polygon(p.exterior, huecos_p)
+                if q.area >= AREA_MIN:
+                    pads_polys.append(orient(q, 1.0))
+
+    cobre_polys = []
+    for p in poligonos(cobre):
+        huecos_p = [h for h in p.interiors if Polygon(h).area >= AREA_MIN]
+        q = Polygon(p.exterior, huecos_p)
+        if q.area >= AREA_MIN:
+            cobre_polys.append(orient(q, 1.0))
+
     fuente = cobre if a.positivo else rect.difference(cobre)      # positivo: se graba el cobre; negativo: el fondo
     if SIMPLIF > 0:
         fuente = fuente.simplify(SIMPLIF, preserve_topology=True)
@@ -1695,7 +1743,11 @@ def construir_negativo(ent, a, espejo, margen, log):
     if cobre.area > 0.9 * rect.area:
         log("AVISO: el cobre ocupa casi todo el rectangulo. Quiza entro el fondo o la placa completa: "
             "mira los colores con --listar y excluye con --excluir.")
-    return polys, W, H, perfo
+    if pads_polys:
+        n_donas = sum(1 for p in pads_polys if p.interiors)
+        log("Mascara de pads (trabajo 3): %d formas (%d donas con agujero central, %d pads sin agujero/SMD)"
+            % (len(pads_polys), n_donas, len(pads_polys) - n_donas))
+    return polys, W, H, perfo, pads_polys, cobre_polys
 
 
 # --------------------------------------------------------------------------
@@ -1799,32 +1851,131 @@ def escribir_plt(ruta, polys):
         f.write("\n".join(out))
 
 
-def escribir_svg(ruta, polys, W, H):
-    partes = []
+def _paths_svg(polys, H, estilo):
+    """Convierte poligonos (con sus huecos) en elementos <path> individuales con estilo explicito para RDWorks."""
+    out = []
     for p in polys:
+        partes = []
         for r in anillos(p):
             c = list(r.coords)[:-1]
             partes.append("M" + " L".join("%.3f %.3f" % (x, H - y) for x, y in c) + " Z")
+        out.append('    <path %s d="%s"/>' % (estilo, " ".join(partes)))
+    return out
+
+
+def _elementos_perfo_svg(perfo, H, estilo='fill="none" stroke="#ff0000" stroke-width="0.1"'):
+    el = ['    <circle cx="%.4f" cy="%.4f" r="%.4f" %s/>' % (x, H - y, d / 2.0, estilo) for x, y, d in perfo["circulos"]]
+    for p in poligonos_perforacion({"circulos": [], "ranuras": perfo["ranuras"]}):
+        c = list(p.exterior.coords)[:-1]
+        el.append('    <path %s d="M%s Z"/>' % (estilo, " L".join("%.3f %.3f" % (x, H - y) for x, y in c)))
+    return el
+
+
+def escribir_svg(ruta, polys, W, H):
+    estilo = 'fill="#000000" fill-rule="evenodd" stroke="#000000" stroke-width="0.05"'
+    el = _paths_svg(polys, H, estilo)
     svg = ('<?xml version="1.0" encoding="UTF-8"?>\n'
            '<svg xmlns="http://www.w3.org/2000/svg" width="%.3fmm" height="%.3fmm" viewBox="0 0 %.3f %.3f">\n'
-           '<path fill="#000000" fill-rule="evenodd" stroke="none" d="%s"/>\n</svg>\n'
-           % (W, H, W, H, " ".join(partes)))
+           '  <g id="TRABAJO1_COBRE_SCAN">\n%s\n  </g>\n'
+           '</svg>\n' % (W, H, W, H, "\n".join(el)))
     with open(ruta, "w", encoding="utf-8") as f:
         f.write(svg)
 
 
 def escribir_svg_perfo(ruta, perfo, W, H):
     """SVG de perforaciones para CORTAR: contornos rojos sin relleno (circulos verdaderos)."""
-    estilo = 'fill="none" stroke="#ff0000" stroke-width="0.1"'
-    el = ['<circle cx="%.4f" cy="%.4f" r="%.4f" %s/>' % (x, H - y, d / 2.0, estilo) for x, y, d in perfo["circulos"]]
-    for p in poligonos_perforacion({"circulos": [], "ranuras": perfo["ranuras"]}):
-        c = list(p.exterior.coords)[:-1]
-        el.append('<path %s d="M%s Z"/>' % (estilo, " L".join("%.3f %.3f" % (x, H - y) for x, y in c)))
+    el = _elementos_perfo_svg(perfo, H)
     svg = ('<?xml version="1.0" encoding="UTF-8"?>\n'
            '<svg xmlns="http://www.w3.org/2000/svg" width="%.3fmm" height="%.3fmm" viewBox="0 0 %.3f %.3f">\n'
-           '%s\n</svg>\n' % (W, H, W, H, "\n".join(el)))
+           '  <g id="TRABAJO2_PERFORACIONES_CUT">\n%s\n  </g>\n'
+           '</svg>\n' % (W, H, W, H, "\n".join(el)))
     with open(ruta, "w", encoding="utf-8") as f:
         f.write(svg)
+
+
+def escribir_svg_mascara(ruta, pads_polys, W, H, con_marco=True):
+    """SVG de mascara de pads (donas en verde para Scan + marco azul de alineacion exacta W x H para RDWorks)."""
+    estilo = 'fill="#008000" fill-rule="evenodd" stroke="#008000" stroke-width="0.05"'
+    capas = ['  <desc>Escala 1:1 en mm (%.3f x %.3f mm). '
+             'VERDE (#008000): mascara de pads en forma de dona -> modo Scan (Output: Yes) para destapar pintura aislante. '
+             'AZUL (#0000ff): marco de referencia para mantener el origen y tamano exactos en RDWorks -> Output: No.</desc>' % (W, H)]
+    capas.append('  <g id="TRABAJO3_MASCARA_PADS_SCAN">\n%s\n  </g>' % "\n".join(_paths_svg(pads_polys, H, estilo)))
+    if con_marco:
+        capas.append('  <g id="MARCO_REFERENCIA_NO_GRABAR">\n'
+                     '    <rect x="0" y="0" width="%.3f" height="%.3f" fill="none" stroke="#0000ff" stroke-width="0.1"/>\n'
+                     '  </g>' % (W, H))
+    svg = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<svg xmlns="http://www.w3.org/2000/svg" width="%.3fmm" height="%.3fmm" viewBox="0 0 %.3f %.3f">\n'
+           '%s\n</svg>\n' % (W, H, W, H, "\n".join(capas)))
+    with open(ruta, "w", encoding="utf-8") as f:
+        f.write(svg)
+
+
+def escribir_svg_multicapa(ruta, W, H, polys_cobre=None, perfo=None, pads_polys=None):
+    """SVG combinado con todas las capas separadas por grupo y color para RDWorks:
+    NEGRO (#000000) = Trabajo 1 Cobre (Scan) | ROJO (#ff0000) = Trabajo 2 Perforaciones (Cut) |
+    VERDE (#008000) = Trabajo 3 Mascara Pads Donas (Scan) | AZUL (#0000ff) = Marco referencia (Output: No)."""
+    capas = ['  <desc>RDWorks multicapa (%.3f x %.3f mm, escala 1:1). '
+             'NEGRO (#000000): Trabajo 1 Cobre (Scan). '
+             'ROJO (#ff0000): Trabajo 2 Perforaciones (Cut). '
+             'VERDE (#008000): Trabajo 3 Mascara de pads en dona para destapar pintura (Scan). '
+             'AZUL (#0000ff): Marco de referencia exacto W x H (Output: No).</desc>' % (W, H)]
+    if polys_cobre:
+        estilo1 = 'fill="#000000" fill-rule="evenodd" stroke="#000000" stroke-width="0.05"'
+        capas.append('  <g id="TRABAJO1_COBRE_SCAN">\n%s\n  </g>' % "\n".join(_paths_svg(polys_cobre, H, estilo1)))
+    if perfo and (perfo.get("circulos") or perfo.get("ranuras")):
+        capas.append('  <g id="TRABAJO2_PERFORACIONES_CUT">\n%s\n  </g>' % "\n".join(_elementos_perfo_svg(perfo, H)))
+    if pads_polys:
+        estilo3 = 'fill="#008000" fill-rule="evenodd" stroke="#008000" stroke-width="0.05"'
+        capas.append('  <g id="TRABAJO3_MASCARA_PADS_SCAN">\n%s\n  </g>' % "\n".join(_paths_svg(pads_polys, H, estilo3)))
+    capas.append('  <g id="MARCO_REFERENCIA_NO_GRABAR">\n'
+                 '    <rect x="0" y="0" width="%.3f" height="%.3f" fill="none" stroke="#0000ff" stroke-width="0.1"/>\n'
+                 '  </g>' % (W, H))
+    svg = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<svg xmlns="http://www.w3.org/2000/svg" width="%.3fmm" height="%.3fmm" viewBox="0 0 %.3f %.3f">\n'
+           '%s\n</svg>\n' % (W, H, W, H, "\n".join(capas)))
+    with open(ruta, "w", encoding="utf-8") as f:
+        f.write(svg)
+
+
+def escribir_dxf_mascara(ruta, pads_polys, version):
+    """DXF de la mascara de pads (donas en capa verde ACI 3 para modo Scan)."""
+    if version == "R12" or not _hay_ezdxf():
+        _dxf_r12(ruta, [("poli", [tuple(c) for c in r.coords]) for p in pads_polys for r in anillos(p)], "MASCARA_PADS", 3)
+        return
+    import ezdxf
+    import logging
+    logging.getLogger("ezdxf").setLevel(logging.ERROR)
+    doc = ezdxf.new(version)
+    doc.units = 4
+    capa = "MASCARA_PADS"
+    doc.layers.add(capa, color=3)
+    msp = doc.modelspace()
+    for p in pads_polys:
+        for r in anillos(p):
+            pts = [(round(x, 4), round(y, 4)) for x, y in r.coords]
+            msp.add_lwpolyline(pts, close=True, dxfattribs={"layer": capa, "color": 3})
+    doc.saveas(ruta)
+
+
+def escribir_png_mascara_previa(ruta, cobre_polys, pads_polys, W, H, dpi):
+    """Vista previa de la mascara de pads: gris claro = pistas protegidas con pintura, verde = donas a destapar (Scan)."""
+    from PIL import Image, ImageDraw
+    s = dpi / 25.4
+    wpx, hpx = int(math.ceil(W * s)), int(math.ceil(H * s))
+    img = Image.new("RGB", (wpx, hpx), (255, 255, 255))
+    d = ImageDraw.Draw(img)
+    for p in sorted(cobre_polys or [], key=lambda q: -Polygon(q.exterior).area):
+        d.polygon([(x * s, (H - y) * s) for x, y in p.exterior.coords], fill=(214, 222, 232))
+        for h in p.interiors:
+            d.polygon([(x * s, (H - y) * s) for x, y in h.coords], fill=(255, 255, 255))
+    for p in sorted(pads_polys or [], key=lambda q: -Polygon(q.exterior).area):
+        d.polygon([(x * s, (H - y) * s) for x, y in p.exterior.coords], fill=(0, 145, 0))
+        for h in p.interiors:
+            d.polygon([(x * s, (H - y) * s) for x, y in h.coords], fill=(255, 255, 255))
+    d.rectangle([0, 0, wpx - 1, hpx - 1], outline=(0, 90, 255), width=1)
+    img.save(ruta, dpi=(dpi, dpi), optimize=True)
+    return wpx, hpx
 
 
 def escribir_png_contornos(ruta, perfo, W, H, dpi, color=(220, 0, 0)):
@@ -1976,6 +2127,8 @@ def crear_parser():
                    help="invertir: el laser graba el COBRE (pistas y pads) en vez del fondo")
     p.add_argument("--solo-perforaciones", dest="solo_perfo", action="store_true",
                    help="entregar solo los archivos de perforaciones (trabajo 2), sin el trabajo completo")
+    p.add_argument("--solo-mascara-pads", dest="solo_mascara", action="store_true",
+                   help="entregar solo la mascara de pads en forma de dona (trabajo 3)")
     p.add_argument("--sin-agujeros", action="store_true",
                    help="no dejar expuestas las perforaciones (los pads quedan completos)")
     p.add_argument("--diam-agujero", type=float, default=0.0, metavar="MM",
@@ -1994,6 +2147,16 @@ def crear_parser():
     p.set_defaults(perfo=None)
     p.add_argument("--png-perforaciones", dest="png_perfo", action="store_true",
                    help="ademas de los contornos de corte (DXF/SVG/PLT), un PNG con circulos rellenos para modo Scan")
+    gm = p.add_mutually_exclusive_group()
+    gm.add_argument("--mascara-pads", dest="mascara_pads", action="store_true",
+                    help="generar capa de mascara de pads en forma de dona (trabajo 3) para destapar pintura aislante")
+    gm.add_argument("--sin-mascara-pads", dest="mascara_pads", action="store_false",
+                    help="no generar ni preguntar por la mascara de pads")
+    p.set_defaults(mascara_pads=None)
+    p.add_argument("--ajuste-mascara", type=float, default=0.0, metavar="MM",
+                   help="ajuste del borde exterior de las donas de pads en mm (def. 0 = grosor exacto del pad)")
+    p.add_argument("--svg-multicapa", dest="svg_multicapa", action="store_true",
+                   help="generar un unico SVG con todas las capas separadas por color para RDWorks")
     p.add_argument("--kerf", type=float, default=None, metavar="MM",
                    help="ancho del corte del laser (mm): los circulos de corte se achican esto para que el agujero "
                         "final salga del diametro exacto")
@@ -2038,16 +2201,17 @@ def elegir_lector(ruta):
     return None
 
 
-def generar_salidas(ent, a, base1, base2, espejo, margen, quiere, log):
-    """Construye el trabajo y escribe los archivos. Devuelve (rutas, W, H, polys, perfo)."""
-    polys, W, H, perfo = construir_negativo(ent, a, espejo, margen, lambda s: log("  " + s))
+def generar_salidas(ent, a, base1, base2, base3, base_multi, espejo, margen, quiere, quiere_mascara, quiere_multicapa, log):
+    """Construye los trabajos y escribe los archivos. Devuelve (rutas, W, H, polys, perfo, pads_polys, cobre_polys)."""
+    polys, W, H, perfo, pads_polys, cobre_polys = construir_negativo(ent, a, espejo, margen, lambda s: log("  " + s))
     log("  Espejo horizontal: %s" % ("SI (cobre hacia arriba en la maquina)" if espejo else "NO"))
     rutas = []
     suave = not a.sin_suavizado
     nv = sum(len(r.coords) for p in polys for r in anillos(p))
     log("  %s: %d poligonos, %d vertices" % ("Cobre (positivo)" if a.positivo else "Negativo", len(polys), nv))
 
-    if not a.solo_perfo:
+    incluir_t1 = not a.solo_perfo and not getattr(a, "solo_mascara", False)
+    if incluir_t1:
         log("Archivos generados (TRABAJO 1: %s):" % ("cobre en positivo" if a.positivo else "negativo del cobre"))
         if "png" in a.formatos:
             wpx, hpx = escribir_png(base1 + ".png", polys, W, H, a.dpi, suave)
@@ -2067,10 +2231,12 @@ def generar_salidas(ent, a, base1, base2, espejo, margen, quiere, log):
             rutas.append(base1 + ".svg")
             log("  %s.svg" % base1)
 
+    hay_t2 = False
     if quiere:
         if not perfo["circulos"] and not perfo["ranuras"]:
             log("AVISO: con ese kerf no queda ninguna perforacion que cortar.")
         else:
+            hay_t2 = True
             polis = poligonos_perforacion(perfo)
             vect = [f for f in a.formatos if f in ("dxf", "plt", "svg")]
             log("")
@@ -2098,12 +2264,58 @@ def generar_salidas(ent, a, base1, base2, espejo, margen, quiere, log):
             log("  Diametros de corte (mm): %s%s" % (
                 ", ".join("%.2f x%d" % kv for kv in sorted(Counter(round(d, 2) for _, _, d in perfo["circulos"]).items())),
                 (" | kerf compensado: %.2f mm" % a.kerf) if a.kerf else ""))
+
+    hay_t3 = False
+    if quiere_mascara:
+        if not pads_polys:
+            log("AVISO: no se detectaron pads (flashes D03 en el Gerber de cobre) para generar la mascara de pads.")
+        else:
+            hay_t3 = True
+            if not ent.agujeros and not ent.ranuras:
+                log("AVISO: sin archivo de taladros (Excellon), la mascara de pads saldra rellena (sin agujero central). "
+                    "Incluye el archivo Drill de ARES para obtener la forma de dona.")
+            log("")
+            log("Archivos generados (TRABAJO 3: mascara de pads en forma de DONA para destapar pintura aislante en modo Scan; "
+                "MISMO origen, orientacion y tamano que el trabajo 1):")
+            escribir_svg_mascara(base3 + ".svg", pads_polys, W, H, con_marco=True)
+            rutas.append(base3 + ".svg")
+            log("  %s.svg   (VERDE = donas de pads para modo Scan; AZUL = marco de referencia exacto W x H, Output: No)" % base3)
+            if "png" in a.formatos:
+                wpx, hpx = escribir_png(base3 + ".png", pads_polys, W, H, a.dpi, suave)
+                rutas.append(base3 + ".png")
+                log("  %s.png   (%dx%d px a %d dpi; NEGRO = donas a destapar en Scan, BLANCO = pintura que queda intacta)"
+                    % (base3, wpx, hpx, a.dpi))
+            if "dxf" in a.formatos:
+                escribir_dxf_mascara(base3 + ".dxf", pads_polys, a.dxf_version)
+                rutas.append(base3 + ".dxf")
+                log("  %s.dxf   (donas de pads en VERDE; para modo Scan)" % base3)
+            if "plt" in a.formatos:
+                escribir_plt(base3 + ".plt", pads_polys)
+                rutas.append(base3 + ".plt")
+                log("  %s.plt   (HPGL de las donas de pads)" % base3)
+
+    if quiere_multicapa and (incluir_t1 or hay_t2 or hay_t3):
+        escribir_svg_multicapa(
+            base_multi + ".svg", W, H,
+            polys_cobre=polys if incluir_t1 else None,
+            perfo=perfo if hay_t2 else None,
+            pads_polys=pads_polys if hay_t3 else None,
+        )
+        rutas.append(base_multi + ".svg")
+        log("")
+        log("Archivo SVG MULTICAPA para RDWorks (todas las capas alineadas en un mismo archivo):")
+        log("  %s.svg   (NEGRO = Trabajo 1 Scan | ROJO = Trabajo 2 Cut | VERDE = Trabajo 3 Donas Pads Scan | AZUL = Marco ref. Output: No)"
+            % base_multi)
+
     log("")
     log("TAMANO REAL del trabajo: %.2f x %.2f mm  <- comprueba que RDWorks muestre esta medida" % (W, H))
-    if quiere and not a.solo_perfo:
+    if hay_t3:
+        log("Flujo sugerido: 1) Trabajo 1 NEGRO (Scan sticker) -> bano de acido  2) Limpiar y perforar placa (Trabajo 2 ROJO o broca)  "
+            "3) Aplicar pintura aislante resistente al calor y secar  4) Colocar en la misma posicion y ejecutar Trabajo 3 VERDE (Scan donas) para destapar solo los pads.")
+    elif hay_t2 and incluir_t1:
         log("Orden: 1) graba el trabajo 1 (Scan)  2) acido  3) coloca la placa EXACTAMENTE en la misma posicion "
             "y corta las perforaciones (trabajo 2).")
-    return rutas, W, H, polys, perfo
+    return rutas, W, H, polys, perfo, pads_polys, cobre_polys
 
 
 def procesar(a):
@@ -2155,6 +2367,23 @@ def procesar(a):
         print()
     quiere = bool(quiere) and hay_perfo
 
+    # ---- trabajo 3: mascara de pads en forma de dona ----
+    hay_pads = bool(ent.pad_ops)
+    quiere_mascara = a.mascara_pads
+    if a.solo_mascara:
+        quiere_mascara = True
+        quiere = False
+    if quiere_mascara and not hay_pads:
+        log("  AVISO: no se detectaron pads (flashes D03); la mascara de pads requiere un archivo Gerber de cobre.")
+        if a.solo_mascara:
+            raise ErrorUsuario("Con --solo-mascara-pads hace falta un Gerber de cobre con pads (flashes D03).")
+    if hay_pads and quiere_mascara is None and es_interactivo():
+        r = preguntar("Quieres tambien la capa de MASCARA DE PADS en forma de dona (para destapar pintura aislante "
+                      "en modo Scan despues de pintar la placa)? [S/n]: ", "s")
+        quiere_mascara = not r.lower().startswith("n")
+    quiere_mascara = bool(quiere_mascara) and hay_pads
+    quiere_multicapa = bool(a.svg_multicapa) or (quiere_mascara and not a.solo_mascara) or (quiere and not a.solo_perfo)
+
     sufijo = "_positivo" if a.positivo else "_negativo"
     if a.salida and not os.path.isdir(a.salida):
         stem = os.path.splitext(a.salida)[0]            # -o PREFIJO: se usa tal cual
@@ -2165,7 +2394,8 @@ def procesar(a):
         stem = ruta.rstrip("/\\")
     else:
         stem = os.path.splitext(ruta)[0]
-    generar_salidas(ent, a, stem + sufijo, stem + "_perforaciones", espejo, margen, quiere, log)
+    generar_salidas(ent, a, stem + sufijo, stem + "_perforaciones", stem + "_mascara_pads",
+                    stem + "_capas_rdworks", espejo, margen, quiere, quiere_mascara, quiere_multicapa, log)
     return 0
 
 
@@ -2198,7 +2428,7 @@ def web_convertir(dir_in, dir_out, opciones_json):
     def log(s):
         lineas.append(s.replace(dir_out + os.sep, "").replace(dir_out + "/", ""))
 
-    res = {"ok": False, "error": "", "log": "", "archivos": [], "vista": "", "vista2": "", "ancho": 0, "alto": 0}
+    res = {"ok": False, "error": "", "log": "", "archivos": [], "vista": "", "vista2": "", "vista3": "", "ancho": 0, "alto": 0}
     try:
         o = json.loads(opciones_json)
         textos, forzados, cobre, borde = {}, [], None, None
@@ -2224,7 +2454,11 @@ def web_convertir(dir_in, dir_out, opciones_json):
         a.positivo = o.get("que_graba") == "cobre"
         salida = o.get("salida", "completo")
         a.solo_perfo = salida == "perforaciones"
+        a.solo_mascara = salida == "mascara"
         quiere = salida in ("perforaciones", "ambos")
+        quiere_mascara = a.solo_mascara or bool(o.get("mascara_pads", False))
+        quiere_multicapa = bool(o.get("svg_multicapa", False))
+        a.ajuste_mascara = float(o.get("ajuste_mascara") or 0)
         a.margen = o.get("margen")
         a.compensacion = float(o.get("compensacion") or 0)
         a.dpi = int(o.get("dpi") or 1000)
@@ -2233,7 +2467,7 @@ def web_convertir(dir_in, dir_out, opciones_json):
         a.diam_agujero = float(o.get("diam_agujero") or 0)
         a.holgura_agujero = float(o.get("holgura") or 0)
         a.kerf = float(o.get("kerf") or 0)
-        a.formatos = [f for f in o.get("formatos", ["png", "dxf"]) if f in ("png", "dxf", "plt", "svg")] or ["png"]
+        a.formatos = [f for f in o.get("formatos", ["png", "dxf", "svg"]) if f in ("png", "dxf", "plt", "svg")] or ["svg"]
         a.dxf_version = "R12"
         a.png_perfo = bool(o.get("png_perfo"))
         if a.margen is not None and a.margen < 0:
@@ -2250,6 +2484,12 @@ def web_convertir(dir_in, dir_out, opciones_json):
             if a.solo_perfo:
                 raise ErrorUsuario("Para 'solo perforaciones' hace falta el archivo de taladros (Drill / Excellon).")
         quiere = quiere and hay_perfo
+        hay_pads = bool(ent.pad_ops)
+        if quiere_mascara and not hay_pads:
+            log("  AVISO: no se detectaron pads (flashes D03) en el Gerber de cobre; no se puede generar la mascara de pads.")
+            if a.solo_mascara:
+                raise ErrorUsuario("No se detectaron pads (flashes D03) en el Gerber de cobre.")
+        quiere_mascara = quiere_mascara and hay_pads
         espejo = a.espejo if a.espejo is not None else ent.espejo_sugerido
         margen = a.margen                   # None = automatico (lo resuelve construir_negativo)
 
@@ -2260,18 +2500,25 @@ def web_convertir(dir_in, dir_out, opciones_json):
             if m:
                 stem = re.sub(r"[^\w.-]+", "_", os.path.splitext(m.group(1))[0]).strip(" ._") or "placa"
         sufijo = "_positivo" if a.positivo else "_negativo"
-        rutas, W, H, polys, perfo = generar_salidas(ent, a, os.path.join(dir_out, stem + sufijo),
-                                                    os.path.join(dir_out, stem + "_perforaciones"),
-                                                    espejo, margen, quiere, log)
-        # vistas previas (no se descargan): trabajo 1 = lo que graba el laser (negro); trabajo 2 = contornos de corte (rojo)
+        rutas, W, H, polys, perfo, pads_polys, cobre_polys = generar_salidas(
+            ent, a,
+            os.path.join(dir_out, stem + sufijo),
+            os.path.join(dir_out, stem + "_perforaciones"),
+            os.path.join(dir_out, stem + "_mascara_pads"),
+            os.path.join(dir_out, stem + "_capas_rdworks"),
+            espejo, margen, quiere, quiere_mascara, quiere_multicapa, log)
+        # vistas previas (no se descargan)
         dpi_prev = max(40.0, min(200.0, 1400.0 / (W / 25.4)))
-        if not a.solo_perfo:
+        if not a.solo_perfo and not a.solo_mascara:
             escribir_png(os.path.join(dir_out, "_vista.png"), polys, W, H, dpi_prev, True)
             res["vista"] = "_vista.png"
         if quiere and (perfo["circulos"] or perfo["ranuras"]):
-            nom = "_vista2.png" if not a.solo_perfo else "_vista.png"
+            nom = "_vista2.png" if (not a.solo_perfo and not a.solo_mascara) else "_vista.png"
             escribir_png_contornos(os.path.join(dir_out, nom), perfo, W, H, dpi_prev)
-            res["vista2" if not a.solo_perfo else "vista"] = nom
+            res["vista2" if (not a.solo_perfo and not a.solo_mascara) else "vista"] = nom
+        if quiere_mascara and pads_polys:
+            escribir_png_mascara_previa(os.path.join(dir_out, "_vista3.png"), cobre_polys, pads_polys, W, H, dpi_prev)
+            res["vista3"] = "_vista3.png"
         if len(rutas) > 1:
             zr = os.path.join(dir_out, stem + "_resultado.zip")
             with zipfile.ZipFile(zr, "w", zipfile.ZIP_DEFLATED) as z:
