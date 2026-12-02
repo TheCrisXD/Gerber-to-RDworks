@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ARCHIVO GENERADO por tools/build_en.py a partir de tools/en_template.html + index.html. No editar en/index.html a mano. -->
+<title>Gerber to RDWorks Converter: PCB to PNG, SVG, DXF for Laser</title>
+<meta name="description" content="Free online Gerber converter for Proteus, KiCad and EasyEDA: PNG, SVG, DXF and PLT files for RDWorks to laser-engrave DIY PCBs, drill holes and solder pads.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="TheCrisXD">
+<meta name="theme-color" content="#0b6bcb">
+<link rel="canonical" href="https://thecrisxd.github.io/Gerber-to-RDworks/en/">
+<link rel="alternate" hreflang="es" href="https://thecrisxd.github.io/Gerber-to-RDworks/">
+<link rel="alternate" hreflang="en" href="https://thecrisxd.github.io/Gerber-to-RDworks/en/">
+<link rel="alternate" hreflang="x-default" href="https://thecrisxd.github.io/Gerber-to-RDworks/">
+<link rel="sitemap" type="application/xml" href="https://thecrisxd.github.io/Gerber-to-RDworks/sitemap.xml">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Proteus → Laser">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_CL">
+<meta property="og:title" content="Gerber to RDWorks Converter for PCB Laser Engraving">
+<meta property="og:description" content="Convert Proteus, KiCad or EasyEDA Gerber files to PNG, SVG, DXF and PLT for RDWorks: copper negative, drill holes and pad mask. Free and runs in your browser.">
+<meta property="og:url" content="https://thecrisxd.github.io/Gerber-to-RDworks/en/">
+<meta property="og:image" content="https://thecrisxd.github.io/Gerber-to-RDworks/og-image-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Gerber to RDWorks converter: PCB copper negative, drill holes and pad mask for laser engraving">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gerber to RDWorks Converter for PCB Laser Engraving">
+<meta name="twitter:description" content="Proteus, KiCad or EasyEDA Gerber to PNG, SVG, DXF and PLT for RDWorks. Free and runs in your browser.">
+<meta name="twitter:image" content="https://thecrisxd.github.io/Gerber-to-RDworks/og-image-en.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://thecrisxd.github.io/Gerber-to-RDworks/en/#app",
+      "name": "Proteus → Laser: Gerber to RDWorks converter",
+      "alternateName": ["Gerber to RDWorks", "Gerber to PNG, SVG and DXF converter", "Gerber to laser"],
+      "url": "https://thecrisxd.github.io/Gerber-to-RDworks/en/",
+      "image": "https://thecrisxd.github.io/Gerber-to-RDworks/og-image-en.png",
+      "applicationCategory": "DesignApplication",
+      "applicationSubCategory": "PCB / Laser engraving",
+      "operatingSystem": "Windows, macOS, Linux, ChromeOS (web browser)",
+      "browserRequirements": "Requires a modern browser with WebAssembly and Web Workers",
+      "inLanguage": ["en", "es"],
+      "isAccessibleForFree": true,
+      "description": "Free tool that converts RS-274X Gerber files and Excellon drill files from Proteus ARES, KiCad or EasyEDA into PNG, SVG, DXF and PLT (HPGL) for RDWorks: copper negative (Scan), drill holes (Cut) and donut-shaped pad mask to make DIY PCBs with a CO2 laser cutter or engraver.",
+      "featureList": [
+        "Gerber to real-scale PNG (500 to 2000 dpi)",
+        "Gerber to SVG, DXF and PLT (HPGL) in millimetres with 0,0 origin",
+        "Copper negative and positive for laser engraving",
+        "Excellon drill holes as cut circles with kerf compensation",
+        "Donut-shaped pad mask to uncover heat-resistant insulating paint",
+        "Colour-layered multilayer SVG for RDWorks (Scan / Cut)",
+        "Automatic mirroring for bottom copper",
+        "Runs locally in your browser: files are never uploaded to a server"
+      ],
+      "author": { "@type": "Person", "name": "TheCrisXD", "url": "https://github.com/TheCrisXD" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "sameAs": ["https://github.com/TheCrisXD/Gerber-to-RDworks"]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://thecrisxd.github.io/Gerber-to-RDworks/en/#faq",
+      "inLanguage": "en",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I send a Proteus PCB to a laser cutter?",
+          "acceptedAnswer": { "@type": "Answer", "text": "In Proteus ARES export the Gerber files with Output → Generate Gerber/Excellon Files (RS274X format, Bottom Copper and Drill). Upload the ZIP to this page, press Convert and open the resulting PNG or SVG in RDWorks using the real size shown on the page." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work with KiCad and EasyEDA Gerber files?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. It accepts standard RS-274X Gerber and Excellon drill files. It automatically recognises the bottom copper layer (B_Cu, .GBL, Bottom Copper), the board outline (Edge_Cuts, .GKO, Board Edge) and the drill files (.DRL) inside the ZIP." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which format does RDWorks accept: PNG, SVG, DXF or PLT?",
+          "acceptedAnswer": { "@type": "Answer", "text": "RDWorks imports all four. For the copper negative the PNG in Scan mode is recommended, because it is engraved pixel by pixel without fill or open-contour problems. DXF, SVG and PLT are used to cut the drill holes in Cut mode and as a vector backup." }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I make the copper negative of a PCB for CO2 laser engraving?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Choose “The background (negative)”. The page merges tracks and pads, subtracts them from a board-sized rectangle and outputs an image where the laser only removes the sticker or paint where no copper must remain; then the board is etched with ferric chloride." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I uncover the pads with the laser after painting the board?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Job 3 generates a donut-shaped pad mask with the exact width of each pad. After drilling and painting the board with heat-resistant insulating paint, the laser uncovers only the pads for soldering while the tracks stay protected." }
+        },
+        {
+          "@type": "Question",
+          "name": "Are my Gerber files uploaded to a server?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Everything runs in your browser with Python and WebAssembly (Pyodide). The first visit downloads the engine (about 15 MB) and it is cached afterwards." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<!--STYLE-->
+</head>
+<body>
+<main>
+  <p class="idioma"><a href="../" hreflang="es" lang="es">Versión en español →</a></p>
+  <h1>Proteus → Laser <small>Gerber to RDWorks converter for PCB laser engraving (PNG, SVG, DXF and PLT)</small></h1>
+  <p class="sub">Converts Proteus ARES Gerber files (also KiCad and EasyEDA) into the <b>copper negative</b> (to engrave the sticker in Scan mode),
+    the <b>drill hole files</b> and the <b>donut-shaped pad mask</b> (to uncover insulating paint in Scan mode). Everything runs in your browser:
+    your files are never uploaded to any server.</p>
+  <div id="estado" class="estado trabajando"><span class="punto"></span><span id="estado-texto">Starting…</span></div>
+
+  <section class="tarjeta">
+    <h2>1. Upload your Gerber files</h2>
+    <p class="nota" style="margin-top:0">Upload the <b>complete ZIP</b> from ARES, KiCad or EasyEDA, or each file separately. If you upload the ZIP,
+      the page automatically detects the bottom copper, the drill files and the board outline.</p>
+    <div class="rejilla">
+      <label class="zona" data-slot="zip"><b>Gerber ZIP</b><small>Everything together (.zip)</small>
+        <input type="file" id="f-zip" accept=".zip,application/zip"><span class="elegido"></span></label>
+      <label class="zona" data-slot="cobre"><b>Copper Gerber</b><small>The “Bottom Copper” / B_Cu / .GBL file</small>
+        <input type="file" id="f-cobre"><span class="elegido"></span></label>
+      <label class="zona" data-slot="taladro"><b>Drill files</b><small>Excellon; you can choose several</small>
+        <input type="file" id="f-taladro" multiple><span class="elegido"></span></label>
+      <label class="zona" data-slot="borde"><b>Board outline</b><small>“Board Edge” / Edge_Cuts / .GKO, optional</small>
+        <input type="file" id="f-borde"><span class="elegido"></span></label>
+    </div>
+    <details>
+      <summary>How do I get these files from Proteus?</summary>
+      <p class="nota">In ARES: <b>Output → Generate Gerber/Excellon Files</b>, <b>RS274X</b> format, with <b>Bottom Copper</b> and
+        <b>Drill</b> checked. <b>Uncheck</b> “Edge (will appear on all layers)” and leave reflection on <b>Normal</b>
+        (the page mirrors automatically). ARES produces a ZIP with .TXT files.</p>
+    </details>
+  </section>
+
+  <section class="tarjeta">
+    <h2>2. Choose what you want to get</h2>
+
+    <fieldset>
+      <legend>What should the laser engrave? (copper inversion)</legend>
+      <div class="opciones">
+        <label class="opcion"><input type="radio" name="que_graba" value="fondo" checked>
+          <span><b>The background (negative)</b><small>The laser removes the sticker where there is <u>no</u> copper; tracks and pads stay protected from the etchant.</small></span></label>
+        <label class="opcion"><input type="radio" name="que_graba" value="cobre">
+          <span><b>The copper (positive)</b><small>Inverted image: the laser engraves the tracks and pads.</small></span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Horizontal mirror</legend>
+      <div class="opciones">
+        <label class="opcion"><input type="radio" name="espejo" value="auto" checked>
+          <span><b>Automatic</b><small>Mirrors if the file is bottom copper, the usual case with the copper facing up in the machine.</small></span></label>
+        <label class="opcion"><input type="radio" name="espejo" value="si">
+          <span><b>Yes, mirror</b></span></label>
+        <label class="opcion"><input type="radio" name="espejo" value="no">
+          <span><b>Don’t mirror</b><small>If you already mirrored in your PCB software, or the copper is on the top side.</small></span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Which files do you need?</legend>
+      <div class="opciones">
+        <label class="opcion"><input type="radio" name="salida" value="completo" checked>
+          <span><b>Complete job for Scan</b><small>The board negative, with the drill holes exposed as circles inside each pad.</small></span></label>
+        <label class="opcion"><input type="radio" name="salida" value="perforaciones">
+          <span><b>Drill holes only (for cutting)</b><small>Red circle outlines to cut the holes with the laser (Cut mode) once there is no copper left there.</small></span></label>
+        <label class="opcion"><input type="radio" name="salida" value="ambos">
+          <span><b>Negative + Drill holes</b><small>Job 1 (negative for Scan) and job 2 (cut outlines), with the same origin and size.</small></span></label>
+        <label class="opcion"><input type="radio" name="salida" value="mascara">
+          <span><b>Pad mask only (donuts for Scan)</b><small>Job 3 alone: green donuts with the exact width of each pad to uncover insulating paint.</small></span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Pad mask (heat-resistant insulating paint)</legend>
+      <div class="opciones">
+        <label class="opcion"><input type="checkbox" id="o-mascara" checked>
+          <span><b>Include Job 3: donuts around every pad (Scan)</b>
+            <small>Generates an extra file (<code>_mascara_pads.svg</code> + chosen formats) with a donut of the exact width of each pad (pad minus drill) to uncover the copper after painting the board.</small></span></label>
+        <label class="opcion"><input type="checkbox" id="o-multicapa" checked>
+          <span><b>Also generate a single multilayer SVG for RDWorks</b>
+            <small>Merges all active jobs into <code>_capas_rdworks.svg</code> separated by colour: Black = Copper (Scan), Red = Drill holes (Cut), Green = Pad donuts (Scan), Blue = Reference frame (Output: No).</small></span></label>
+      </div>
+    </fieldset>
+
+    <details>
+      <summary>Advanced options</summary>
+      <div class="campos">
+        <label>Margin around the design (mm)
+          <input type="number" id="o-margen" min="0" step="0.1" placeholder="automatic">
+          <small>Empty = 2 mm (0.5 mm if there is a board outline).</small></label>
+        <label>Beam compensation (mm)
+          <input type="number" id="o-compensacion" step="0.01" value="0">
+          <small>Widens the copper so tracks don’t come out thinner (e.g. 0.05).</small></label>
+        <label>Pad mask adjustment (mm)
+          <input type="number" id="o-ajuste-mascara" step="0.01" value="0">
+          <small>0 = exact pad width. Positive widens the outer edge; negative shrinks it.</small></label>
+        <label>PNG resolution
+          <select id="o-dpi"><option value="500">500 dpi (0.05 mm)</option><option value="800">800 dpi</option>
+            <option value="1000" selected>1000 dpi (0.025 mm)</option><option value="1500">1500 dpi</option>
+            <option value="2000">2000 dpi (0.0127 mm)</option></select>
+          <small>The real scale doesn’t change; only the detail.</small></label>
+        <label>Laser kerf when cutting (mm)
+          <input type="number" id="o-kerf" min="0" step="0.01" value="0.1">
+          <small>Drill holes only: the cut circle shrinks by this amount so the hole comes out exact.</small></label>
+        <label>Exposed circle clearance (mm)
+          <input type="number" id="o-holgura" min="0" step="0.01" value="0.1">
+          <small>With drill holes only: the exposed circle is slightly larger than the cut.</small></label>
+        <label>Force exposed diameter (mm)
+          <input type="number" id="o-diam" min="0" step="0.05" value="0">
+          <small>0 = use the drill diameter.</small></label>
+      </div>
+      <div class="campos">
+        <div><b>Output formats</b>
+          <div class="checks">
+            <label><input type="checkbox" class="o-formato" value="png" checked> PNG</label>
+            <label><input type="checkbox" class="o-formato" value="dxf" checked> DXF</label>
+            <label><input type="checkbox" class="o-formato" value="plt"> PLT</label>
+            <label><input type="checkbox" class="o-formato" value="svg" checked> SVG</label>
+          </div></div>
+        <div><b>Other</b>
+          <div class="checks">
+            <label><input type="checkbox" id="o-suave" checked> Smooth PNG edges</label>
+            <label><input type="checkbox" id="o-agujeros" checked> Leave drill holes exposed</label>
+            <label><input type="checkbox" id="o-png-perfo"> Filled PNG of the drill holes (for Scan; optional)</label>
+          </div></div>
+      </div>
+    </details>
+  </section>
+
+  <section class="tarjeta">
+    <button id="convertir" class="principal" disabled>Convert</button>
+    <div id="resultado" hidden></div>
+  </section>
+
+  <section class="tarjeta guia" id="guide">
+    <details>
+      <summary>Guide: how to make a DIY PCB with a laser, and FAQ</summary>
+
+      <h2>How to make a DIY PCB with a CO2 laser, step by step</h2>
+      <p>This free converter turns the <b>Gerber</b> files of your design into images and vectors ready for
+        <b>RDWorks</b>, the software used by <b>CO2 laser</b> cutters and engravers with a <b>Ruida</b> controller.
+        Use it to make a <b>printed circuit board</b> at home or in a makerspace with the
+        <i>sticker + ferric chloride + insulating paint</i> method — no toner transfer or ironing needed.</p>
+      <ol>
+        <li><b>Design the PCB</b> in Proteus ARES, KiCad or EasyEDA and export the Gerber (RS-274X) and drill (Excellon) files.</li>
+        <li><b>Upload the ZIP</b> in step 1. The page detects the bottom copper, drill files and board outline automatically.</li>
+        <li><b>Choose the job</b>: copper negative, drill holes, pad mask or everything, and press <b>Convert</b>.</li>
+        <li><b>Engrave the negative</b> (Job 1) in RDWorks using <b>Scan</b> mode: the laser removes the sticker where no copper must remain.</li>
+        <li><b>Etch the board</b> with ferric chloride and peel off the remaining sticker.</li>
+        <li><b>Cut the drill holes</b> (Job 2) in <b>Cut</b> mode, in the same position and with kerf compensation.</li>
+        <li><b>Paint the board</b> with heat-resistant insulating paint and uncover the pads with the <b>donut pad mask</b>
+          (Job 3) in Scan mode, so you can solder while the tracks stay protected (a DIY solder mask).</li>
+      </ol>
+
+      <h2>Exporting Gerber and Excellon files from Proteus, KiCad and EasyEDA</h2>
+      <h3>Proteus 8 (ARES)</h3>
+      <p><b>Output → Generate Gerber/Excellon Files</b>, <b>RS274X</b> format, with <b>Bottom Copper</b> and <b>Drill</b> checked.
+        Uncheck “Edge (will appear on all layers)” and leave reflection on Normal: the page mirrors automatically.</p>
+      <h3>KiCad</h3>
+      <p>In the PCB Editor: <b>File → Fabrication Outputs → Gerbers</b> with the <b>B.Cu</b> and <b>Edge.Cuts</b> layers, then
+        <b>Generate Drill Files</b> in <b>Excellon</b> format. Zip everything or upload each file
+        (<code>B_Cu.gbr</code>, <code>Edge_Cuts.gbr</code>, <code>.drl</code>) into its box.</p>
+      <h3>EasyEDA</h3>
+      <p><b>Fabrication → PCB Fabrication File (Gerber)</b>. The downloaded ZIP contains the bottom layer
+        (<code>.GBL</code>), the outline (<code>.GKO</code>) and the drill files (<code>.DRL</code>); upload it as is.</p>
+
+      <h2>PNG, SVG, DXF and PLT formats for RDWorks</h2>
+      <table>
+        <tr><th>Format</th><th>Type</th><th>Recommended laser use</th></tr>
+        <tr><td><b>PNG</b></td><td>Real-scale image (500–2000 dpi)</td><td>Best for engraving the copper negative and the pad donuts in Scan mode.</td></tr>
+        <tr><td><b>SVG</b></td><td>Vector, colour-layered</td><td>One file with layers: Black Scan, Red Cut, Green donuts, Blue reference.</td></tr>
+        <tr><td><b>DXF</b></td><td>CAD vector in mm</td><td>Cutting drill holes (Cut) and vector backup.</td></tr>
+        <tr><td><b>PLT (HPGL)</b></td><td>Plotter vector</td><td>Backup for RDWorks if another format gives trouble.</td></tr>
+      </table>
+      <p>All files are in <b>millimetres with a 0,0 origin</b> and share the same size, so the jobs line up with each other.
+        The page shows the <b>real job size</b>; enter it in RDWorks to check the scale. Output file names and the
+        technical log are in Spanish (e.g. <code>_perforaciones</code> = drill holes, <code>_mascara_pads</code> = pad mask).</p>
+
+      <h2>Frequently asked questions</h2>
+      <h3>How do I send a Proteus PCB to a laser cutter?</h3>
+      <p>In Proteus ARES export the Gerber files with Output → Generate Gerber/Excellon Files (RS274X format, Bottom Copper and Drill).
+        Upload the ZIP to this page, press Convert and open the resulting PNG or SVG in RDWorks using the real size shown on the page.</p>
+      <h3>Does it work with KiCad and EasyEDA Gerber files?</h3>
+      <p>Yes. It accepts standard RS-274X Gerber and Excellon drill files. It automatically recognises the bottom copper layer
+        (B_Cu, .GBL, Bottom Copper), the board outline (Edge_Cuts, .GKO, Board Edge) and the drill files (.DRL) inside the ZIP.</p>
+      <h3>Which format does RDWorks accept: PNG, SVG, DXF or PLT?</h3>
+      <p>RDWorks imports all four. For the copper negative the PNG in Scan mode is recommended, because it is engraved pixel by pixel
+        without fill or open-contour problems. DXF, SVG and PLT are used to cut the drill holes in Cut mode and as a vector backup.</p>
+      <h3>How do I make the copper negative of a PCB for CO2 laser engraving?</h3>
+      <p>Choose “The background (negative)”. The page merges tracks and pads, subtracts them from a board-sized rectangle and outputs
+        an image where the laser only removes the sticker or paint where no copper must remain; then the board is etched with ferric chloride.</p>
+      <h3>Can I uncover the pads with the laser after painting the board?</h3>
+      <p>Yes. Job 3 generates a donut-shaped pad mask with the exact width of each pad. After drilling and painting the board with
+        heat-resistant insulating paint, the laser uncovers only the pads for soldering while the tracks stay protected.</p>
+      <h3>Are my Gerber files uploaded to a server?</h3>
+      <p>No. Everything runs in your browser with Python and WebAssembly (Pyodide). The first visit downloads the engine
+        (about 15 MB) and it is cached afterwards.</p>
+
+      <p class="nota" lang="es"><b>Español:</b> conversor Gerber a RDWorks gratis — Gerber a PNG, SVG, DXF y PLT para grabado láser de PCB.
+        <a href="../" hreflang="es">Abrir la versión en español</a>.</p>
+      <p class="nota">Source code and documentation: <a href="https://github.com/TheCrisXD/Gerber-to-RDworks">github.com/TheCrisXD/Gerber-to-RDworks</a></p>
+    </details>
+  </section>
+
+  <footer>
+    Free tool that runs entirely in your browser (Python + WebAssembly with Pyodide). The first visit downloads the
+    engine (about 15 MB); after that it stays in the browser cache. Always check the real size in your laser software and do a test on a scrap piece.
+  </footer>
+</main>

@@ -3,8 +3,108 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Proteus → Láser · Negativo del cobre</title>
-<meta name="description" content="Convierte los Gerber de Proteus ARES en el negativo del cobre, perforaciones y máscara de pads en dona para RDWorks. Todo se procesa en tu navegador.">
+<title>Conversor Gerber a RDWorks: PCB a PNG, SVG y DXF para Láser</title>
+<meta name="description" content="Convierte Gerber de Proteus, KiCad o EasyEDA a PNG, SVG, DXF y PLT para RDWorks: negativo del cobre, taladros y máscara de pads para grabar PCB con láser.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="TheCrisXD">
+<meta name="theme-color" content="#0b6bcb">
+<!-- Google Search Console: pega aquí la etiqueta <meta name="google-site-verification" content="..."> -->
+<link rel="canonical" href="https://thecrisxd.github.io/Gerber-to-RDworks/">
+<link rel="alternate" hreflang="es" href="https://thecrisxd.github.io/Gerber-to-RDworks/">
+<link rel="alternate" hreflang="en" href="https://thecrisxd.github.io/Gerber-to-RDworks/en/">
+<link rel="alternate" hreflang="x-default" href="https://thecrisxd.github.io/Gerber-to-RDworks/">
+<link rel="sitemap" type="application/xml" href="https://thecrisxd.github.io/Gerber-to-RDworks/sitemap.xml">
+
+<!-- Open Graph / Twitter: vista previa al compartir en WhatsApp, Discord, Reddit, Facebook, X -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Proteus → Láser">
+<meta property="og:locale" content="es_CL">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Conversor Gerber a RDWorks para grabado láser de PCB">
+<meta property="og:description" content="Gerber de Proteus, KiCad o EasyEDA a PNG, SVG, DXF y PLT para RDWorks: negativo del cobre, perforaciones y máscara de pads. Gratis y en tu navegador.">
+<meta property="og:url" content="https://thecrisxd.github.io/Gerber-to-RDworks/">
+<meta property="og:image" content="https://thecrisxd.github.io/Gerber-to-RDworks/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Conversor Gerber a RDWorks: negativo del cobre, perforaciones y máscara de pads de una PCB para láser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Conversor Gerber a RDWorks para grabado láser de PCB">
+<meta name="twitter:description" content="Gerber de Proteus, KiCad o EasyEDA a PNG, SVG, DXF y PLT para RDWorks. Gratis y en tu navegador.">
+<meta name="twitter:image" content="https://thecrisxd.github.io/Gerber-to-RDworks/og-image.png">
+
+<!-- Datos estructurados: herramienta web + preguntas frecuentes (deben coincidir con el texto visible) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://thecrisxd.github.io/Gerber-to-RDworks/#app",
+      "name": "Proteus → Láser: conversor Gerber a RDWorks",
+      "alternateName": ["Gerber to RDWorks", "Conversor Gerber a PNG, SVG y DXF", "Gerber a láser"],
+      "url": "https://thecrisxd.github.io/Gerber-to-RDworks/",
+      "image": "https://thecrisxd.github.io/Gerber-to-RDworks/og-image.png",
+      "applicationCategory": "DesignApplication",
+      "applicationSubCategory": "PCB / Grabado láser",
+      "operatingSystem": "Windows, macOS, Linux, ChromeOS (navegador web)",
+      "browserRequirements": "Requiere un navegador moderno con WebAssembly y Web Workers",
+      "inLanguage": ["es", "en"],
+      "isAccessibleForFree": true,
+      "description": "Herramienta gratuita que convierte archivos Gerber RS-274X y taladros Excellon de Proteus ARES, KiCad o EasyEDA en PNG, SVG, DXF y PLT (HPGL) para RDWorks: negativo del cobre (Scan), perforaciones (Cut) y máscara de pads en dona para fabricar PCB caseras con cortadora o grabadora láser CO2.",
+      "featureList": [
+        "Gerber a PNG a escala real (500 a 2000 ppp)",
+        "Gerber a SVG, DXF y PLT (HPGL) en milímetros con origen 0,0",
+        "Negativo y positivo del cobre para grabado láser",
+        "Perforaciones Excellon como círculos de corte con compensación de kerf",
+        "Máscara de pads en forma de dona para destapar pintura aislante",
+        "SVG multicapa por colores para RDWorks (Scan / Cut)",
+        "Espejo automático para cobre inferior (Bottom)",
+        "Procesamiento local en el navegador: los archivos no se suben a ningún servidor"
+      ],
+      "author": { "@type": "Person", "name": "TheCrisXD", "url": "https://github.com/TheCrisXD" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "sameAs": ["https://github.com/TheCrisXD/Gerber-to-RDworks"]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://thecrisxd.github.io/Gerber-to-RDworks/#faq",
+      "inLanguage": "es",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Cómo paso un circuito de Proteus a la cortadora láser?",
+          "acceptedAnswer": { "@type": "Answer", "text": "En Proteus ARES exporta los Gerber con Output → Generate Gerber/Excellon Files (formato RS274X, Bottom Copper y Drill). Sube el ZIP a esta página, pulsa Convertir y abre el PNG o el SVG resultante en RDWorks con la medida real que indica la página." }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Funciona con Gerber de KiCad y EasyEDA?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Sí. Acepta Gerber RS-274X y taladros Excellon estándar. Reconoce automáticamente la capa de cobre inferior (B_Cu, .GBL, Bottom Copper), el contorno (Edge_Cuts, .GKO, Board Edge) y los archivos de taladros (.DRL) dentro del ZIP." }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué formato acepta RDWorks: PNG, SVG, DXF o PLT?",
+          "acceptedAnswer": { "@type": "Answer", "text": "RDWorks importa los cuatro. Para el negativo del cobre se recomienda el PNG en modo Scan, porque se graba píxel a píxel sin problemas de rellenos ni contornos abiertos. DXF, SVG y PLT sirven para cortar las perforaciones en modo Cut y como respaldo vectorial." }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cómo hago el negativo del cobre de una PCB para grabarla con láser CO2?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Elige «El fondo (negativo)». La página une pistas y pads, los resta de un rectángulo del tamaño de la placa y entrega una imagen donde el láser solo quita el sticker o la pintura donde no debe quedar cobre; luego la placa se ataca con cloruro férrico." }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Puedo destapar los pads con láser después de pintar la placa?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Sí. El Trabajo 3 genera una máscara de pads en forma de dona con el grosor exacto de cada pad. Tras perforar y pintar la placa con pintura aislante resistente al calor, el láser destapa solo los pads para soldar y el resto de las pistas queda protegido." }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Mis archivos Gerber se suben a algún servidor?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Todo se procesa en tu navegador con Python y WebAssembly (Pyodide). La primera visita descarga el motor (unos 15 MB) y después queda en la caché." }
+        }
+      ]
+    }
+  ]
+}
+</script>
 <style>
   :root {
     color-scheme: light dark;
@@ -78,12 +178,24 @@
   .nota { color: var(--suave); font-size: .9rem; }
   [hidden] { display: none !important; }
   footer { color: var(--suave); font-size: .85rem; margin-top: 24px; }
+  /* --- Idioma, subtítulo del H1 y guía SEO --- */
+  .idioma { text-align: right; font-size: .9rem; margin: 0; }
+  .idioma a { color: var(--acento); text-decoration: none; }
+  h1 small { display: block; font-size: 1rem; font-weight: 600; color: var(--suave); margin-top: 2px; }
+  .guia > details > summary { font-size: 1.1rem; }
+  .guia h2 { margin: 22px 0 8px; } .guia h3 { font-size: 1rem; margin: 16px 0 4px; }
+  .guia p, .guia li { color: var(--texto); } .guia ol, .guia ul { padding-left: 22px; }
+  .guia table { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 8px 0; }
+  .guia th, .guia td { border: 1px solid var(--borde); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .guia th { background: var(--zona); }
+  .guia a { color: var(--acento); }
 </style>
 </head>
 <body>
 <main>
-  <h1>Proteus → Láser</h1>
-  <p class="sub">Convierte los Gerber de Proteus ARES en el <b>negativo del cobre</b> (para grabar el sticker en modo Scan)
+  <p class="idioma"><a href="en/" hreflang="en" lang="en">English version →</a></p>
+  <h1>Proteus → Láser <small>Conversor Gerber a RDWorks para grabado láser de PCB (PNG, SVG, DXF y PLT)</small></h1>
+  <p class="sub">Convierte los Gerber de Proteus ARES (también KiCad y EasyEDA) en el <b>negativo del cobre</b> (para grabar el sticker en modo Scan)
     en los <b>archivos de las perforaciones</b> y en la <b>máscara de pads en forma de dona</b> (para destapar pintura aislante en modo Scan). Todo se procesa en tu navegador:
     tus archivos no se suben a ningún servidor.</p>
   <div id="estado" class="estado trabajando"><span class="punto"></span><span id="estado-texto">Iniciando…</span></div>
@@ -209,6 +321,75 @@
   <section class="tarjeta">
     <button id="convertir" class="principal" disabled>Convertir</button>
     <div id="resultado" hidden></div>
+  </section>
+
+  <section class="tarjeta guia" id="guia">
+    <details>
+      <summary>Guía: cómo hacer una PCB casera con láser y preguntas frecuentes</summary>
+
+      <h2>Cómo hacer una PCB casera con láser paso a paso</h2>
+      <p>Este conversor gratuito transforma los archivos <b>Gerber</b> de tu diseño en imágenes y vectores listos para
+        <b>RDWorks</b>, el software de las cortadoras y grabadoras <b>láser CO2</b> con controlador <b>Ruida</b>.
+        Sirve para fabricar una <b>placa de circuito impreso</b> en casa o en el taller con el método del
+        <i>sticker + cloruro férrico + pintura aislante</i>, sin planchado ni transferencia de tóner.</p>
+      <ol>
+        <li><b>Diseña la PCB</b> en Proteus ARES, KiCad o EasyEDA y exporta los Gerber (RS-274X) y los taladros (Excellon).</li>
+        <li><b>Sube el ZIP</b> en el paso 1. La página detecta sola el cobre inferior, los taladros y el contorno de la placa.</li>
+        <li><b>Elige el trabajo</b>: negativo del cobre, perforaciones, máscara de pads o todo junto, y pulsa <b>Convertir</b>.</li>
+        <li><b>Graba el negativo</b> (Trabajo 1) en RDWorks en modo <b>Scan</b>: el láser retira el sticker donde no debe quedar cobre.</li>
+        <li><b>Ataca la placa</b> con cloruro férrico (percloruro férrico) y retira el sticker restante.</li>
+        <li><b>Corta las perforaciones</b> (Trabajo 2) en modo <b>Cut</b>, en la misma posición y con compensación de kerf.</li>
+        <li><b>Pinta la placa</b> con pintura aislante resistente al calor y destapa los pads con la <b>máscara de pads en dona</b>
+          (Trabajo 3) en modo Scan, para soldar con las pistas protegidas.</li>
+      </ol>
+
+      <h2>Exportar Gerber y Excellon desde Proteus, KiCad y EasyEDA</h2>
+      <h3>Proteus 8 (ARES)</h3>
+      <p><b>Output → Generate Gerber/Excellon Files</b>, formato <b>RS274X</b>, con <b>Bottom Copper</b> y <b>Drill</b> marcados.
+        Desmarca «Edge (will appear on all layers)» y deja la reflexión en Normal: la página aplica el espejo automáticamente.</p>
+      <h3>KiCad</h3>
+      <p>En el editor de PCB: <b>Archivo → Salidas de fabricación → Gerbers</b> con las capas <b>B.Cu</b> y <b>Edge.Cuts</b>, y luego
+        <b>Generar archivos de taladrado</b> en formato <b>Excellon</b>. Comprime todo en un ZIP o sube cada archivo
+        (<code>B_Cu.gbr</code>, <code>Edge_Cuts.gbr</code>, <code>.drl</code>) en su casilla.</p>
+      <h3>EasyEDA</h3>
+      <p><b>Fabricación → Archivo de fabricación PCB (Gerber)</b>. El ZIP descargado trae la capa inferior
+        (<code>.GBL</code>), el contorno (<code>.GKO</code>) y los taladros (<code>.DRL</code>); súbelo tal cual.</p>
+
+      <h2>Formatos PNG, SVG, DXF y PLT para RDWorks</h2>
+      <table>
+        <tr><th>Formato</th><th>Tipo</th><th>Uso recomendado en el láser</th></tr>
+        <tr><td><b>PNG</b></td><td>Imagen a escala real (500–2000 ppp)</td><td>El mejor para grabar el negativo del cobre y las donas en modo Scan.</td></tr>
+        <tr><td><b>SVG</b></td><td>Vectorial, multicapa por colores</td><td>Un solo archivo con capas: Negro Scan, Rojo Cut, Verde donas, Azul referencia.</td></tr>
+        <tr><td><b>DXF</b></td><td>Vectorial CAD en mm</td><td>Corte de perforaciones (Cut) y respaldo vectorial.</td></tr>
+        <tr><td><b>PLT (HPGL)</b></td><td>Vectorial de plotter</td><td>Respaldo para RDWorks si otro formato da problemas.</td></tr>
+      </table>
+      <p>Todos los archivos salen en <b>milímetros con origen en 0,0</b> y con el mismo tamaño, para que los trabajos calcen
+        entre sí. La página muestra el <b>tamaño real del trabajo</b>; escríbelo en RDWorks para comprobar la escala.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      <h3>¿Cómo paso un circuito de Proteus a la cortadora láser?</h3>
+      <p>En Proteus ARES exporta los Gerber con Output → Generate Gerber/Excellon Files (formato RS274X, Bottom Copper y Drill).
+        Sube el ZIP a esta página, pulsa Convertir y abre el PNG o el SVG resultante en RDWorks con la medida real que indica la página.</p>
+      <h3>¿Funciona con Gerber de KiCad y EasyEDA?</h3>
+      <p>Sí. Acepta Gerber RS-274X y taladros Excellon estándar. Reconoce automáticamente la capa de cobre inferior
+        (B_Cu, .GBL, Bottom Copper), el contorno (Edge_Cuts, .GKO, Board Edge) y los archivos de taladros (.DRL) dentro del ZIP.</p>
+      <h3>¿Qué formato acepta RDWorks: PNG, SVG, DXF o PLT?</h3>
+      <p>RDWorks importa los cuatro. Para el negativo del cobre se recomienda el PNG en modo Scan, porque se graba píxel a píxel
+        sin problemas de rellenos ni contornos abiertos. DXF, SVG y PLT sirven para cortar las perforaciones en modo Cut y como respaldo vectorial.</p>
+      <h3>¿Cómo hago el negativo del cobre de una PCB para grabarla con láser CO2?</h3>
+      <p>Elige «El fondo (negativo)». La página une pistas y pads, los resta de un rectángulo del tamaño de la placa y entrega
+        una imagen donde el láser solo quita el sticker o la pintura donde no debe quedar cobre; luego la placa se ataca con cloruro férrico.</p>
+      <h3>¿Puedo destapar los pads con láser después de pintar la placa?</h3>
+      <p>Sí. El Trabajo 3 genera una máscara de pads en forma de dona con el grosor exacto de cada pad. Tras perforar y pintar
+        la placa con pintura aislante resistente al calor, el láser destapa solo los pads para soldar y el resto de las pistas queda protegido.</p>
+      <h3>¿Mis archivos Gerber se suben a algún servidor?</h3>
+      <p>No. Todo se procesa en tu navegador con Python y WebAssembly (Pyodide). La primera visita descarga el motor
+        (unos 15 MB) y después queda en la caché.</p>
+
+      <p class="nota" lang="en"><b>English:</b> free online <b>Gerber to RDWorks</b> converter — Gerber to PNG, SVG, DXF and PLT
+        for <b>PCB laser engraving</b>. <a href="en/" hreflang="en">Open the English version</a>.</p>
+      <p class="nota">Código fuente y documentación: <a href="https://github.com/TheCrisXD/Gerber-to-RDworks">github.com/TheCrisXD/Gerber-to-RDworks</a></p>
+    </details>
   </section>
 
   <footer>

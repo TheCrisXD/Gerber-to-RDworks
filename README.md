@@ -1,10 +1,13 @@
-# Proteus → Láser
+# Proteus → Láser — Conversor Gerber a RDWorks (PNG, SVG, DXF y PLT)
 
-**De Gerber a láser: el negativo del cobre, las perforaciones y la máscara de pads en dona de una PCB casera, listos para RDWorks.**
+**De Gerber a láser: convierte archivos Gerber de Proteus ARES, KiCad o EasyEDA en el negativo del cobre, las perforaciones y la máscara de pads en dona de una PCB casera, listos para RDWorks (láser CO₂ / Ruida).**
 
-Herramienta gratuita que convierte lo que entrega **Proteus ARES** (Gerber RS-274X + taladros Excellon) en los archivos que necesita una cortadora láser para fabricar una placa con el método del *sticker + cloruro férrico + pintura aislante resistente al calor*. Funciona **directamente en el navegador**: no hay que instalar nada y tus archivos nunca salen de tu equipo.
+Herramienta web gratuita que convierte archivos **Gerber RS-274X** y taladros **Excellon** en **PNG, SVG, DXF y PLT (HPGL)** para fabricar placas de circuito impreso (PCB) con cortadora o grabadora láser mediante el método del *sticker + cloruro férrico + pintura aislante resistente al calor*. Funciona **100 % en el navegador**: no hay que instalar nada y tus archivos nunca salen de tu equipo.
 
-**Probar la herramienta:** https://thecrisxd.github.io/Gerber-to-RDworks/
+* **Probar en español:** https://thecrisxd.github.io/Gerber-to-RDworks/
+* **Try in English (Gerber to RDWorks / PNG / SVG / DXF converter for PCB laser engraving):** https://thecrisxd.github.io/Gerber-to-RDworks/en/
+
+> **English summary:** Free browser-based **Gerber to RDWorks** converter for **DIY PCB laser engraving** (CO₂ / Ruida lasers). Converts **Proteus ARES, KiCad, and EasyEDA** RS-274X Gerber + Excellon drill ZIPs into real-scale **PNG, SVG, DXF, and PLT (HPGL)** files: copper negative (`Scan`), drill hole outlines (`Cut`), donut-shaped solder pad mask (`Scan`), and a colour-layered multilayer SVG for RDWorks. Runs locally via WebAssembly — your files never leave your computer.
 
 ---
 
@@ -240,12 +243,20 @@ Tanto el archivo combinado `*_capas_rdworks.svg` como el archivo individual `*_m
 
 ```text
 .
-├── index.html        # Aplicación web de un solo archivo (incluye el motor Python)
-├── ares_a_laser.py   # La misma lógica como programa de consola
+├── index.html                               # Aplicación web en español (incluye el motor Python)
+├── en/index.html                            # Versión completa en inglés (generada con tools/build_en.py)
+├── Online ares_a_RDworks.py                 # La misma lógica como programa de consola
+├── tools/
+│   ├── en_template.html                     # Plantilla HTML/SEO en inglés
+│   └── build_en.py                          # Sincroniza en/index.html desde index.html
+├── sitemap.xml                              # Mapa del sitio bilingüe (ES / EN) para Google y Bing
+├── og-image.png / og-image-en.png           # Miniaturas Open Graph (1200×630) al compartir el enlace
+├── 31a4863a29540115c1cee47b63293265.txt     # Clave pública de verificación para IndexNow (Bing / Edge)
+├── .github/workflows/indexnow.yml           # Notificación automática a IndexNow tras publicar en Pages
 └── README.md
 ```
 
-`index.html` contiene una copia de `ares_a_laser.py`, así que **ambos archivos se actualizan juntos**.
+`index.html` contiene el motor Python integrado. Cada vez que modifiques `index.html`, ejecuta `python3 tools/build_en.py` para regenerar `en/index.html` automáticamente sin duplicar cambios a mano.
 
 ## Publicar tu propia copia con GitHub Pages
 

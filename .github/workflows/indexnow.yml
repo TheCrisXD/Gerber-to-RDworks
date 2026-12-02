@@ -1,0 +1,31 @@
+# Avisa a Bing / Microsoft Edge (y Yandex, Seznam, Naver) vía IndexNow cada vez que
+# GitHub Pages publica una nueva versión del sitio. La clave es pública por diseño:
+# el archivo 31a4863a29540115c1cee47b63293265.txt en la raíz del sitio demuestra que el sitio es tuyo.
+name: IndexNow (Bing / Edge)
+
+on:
+  page_build:
+  workflow_dispatch:
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Esperar a que GitHub Pages termine de publicar
+        run: sleep 60
+      - name: Enviar URLs a IndexNow
+        run: |
+          code=$(curl -sS -o /tmp/indexnow.out -w "%{http_code}" -X POST "https://api.indexnow.org/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d '{
+              "host": "thecrisxd.github.io",
+              "key": "31a4863a29540115c1cee47b63293265",
+              "keyLocation": "https://thecrisxd.github.io/Gerber-to-RDworks/31a4863a29540115c1cee47b63293265.txt",
+              "urlList": [
+                "https://thecrisxd.github.io/Gerber-to-RDworks/",
+                "https://thecrisxd.github.io/Gerber-to-RDworks/en/"
+              ]
+            }')
+          echo "IndexNow HTTP $code"
+          cat /tmp/indexnow.out
+          test "$code" = "200" -o "$code" = "202"
